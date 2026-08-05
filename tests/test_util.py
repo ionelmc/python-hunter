@@ -14,7 +14,6 @@ from socket import socket
 
 import py
 import pytest
-import six
 
 from hunter.util import safe_repr
 
@@ -178,7 +177,7 @@ def test_reliable_primitives():
             side_effects.append('MetaMeta.__instancecheck__')
             return True
 
-    class Meta(six.with_metaclass(MetaMeta, type)):
+    class Meta(type, metaclass=MetaMeta):
         @property
         def __mro__(self):
             side_effects.append('Meta.__mro__')
@@ -202,7 +201,7 @@ def test_reliable_primitives():
             side_effects.append('Meta.__dict__')
             return _
 
-    class Foobar(six.with_metaclass(Meta, object)):
+    class Foobar(metaclass=Meta):
         @property
         def __mro__(self):
             side_effects.append('Foobar.__mro__')
