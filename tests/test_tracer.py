@@ -363,6 +363,26 @@ def test_tracing_vars_expressions(LineMatcher):
     )
 
 
+def test_tracing_vars_skips_eval_when_symbols_missing():
+    calls = []
+
+    def side_effect():
+        calls.append(1)
+        return 42
+
+    lines = StringIO()
+
+    def run():
+        a = 1
+        return a
+
+    with hunter.trace(actions=[VarsPrinter('side_effect() + missing_var', stream=lines)]):
+        run()
+
+    assert calls == []
+    assert lines.getvalue() == ''
+
+
 def test_trace_merge():
     with hunter.trace(function='a'):
         with hunter.trace(function='b'):

@@ -597,6 +597,8 @@ class VarsPrinter(ColorStreamAction):
         empty_filename_prefix = self.filename_prefix()
 
         for code, symbols in self.names.items():
+            if not (frame_symbols >= symbols):
+                continue
             try:
                 obj = eval(code, dict(vars(builtins), **event.globals), event.locals)
             except (AttributeError, KeyError):
@@ -606,27 +608,26 @@ class VarsPrinter(ColorStreamAction):
             else:
                 printout = self.try_str(obj) if event.detached else self.try_repr(obj)
 
-            if frame_symbols >= symbols:
-                if first:
-                    self.output(
-                        '{}{}{}{KIND}{:9} {VARS}[{VARS-NAME}{} {VARS}=> {RESET}{}{VARS}]{RESET}\n',
-                        pid_prefix,
-                        thread_prefix,
-                        filename_prefix,
-                        event.kind,
-                        code,
-                        printout,
-                    )
-                    first = False
-                else:
-                    self.output(
-                        '{}{}{}{CONT}...       {VARS}[{VARS-NAME}{} {VARS}=> {RESET}{}{VARS}]{RESET}\n',
-                        pid_prefix,
-                        thread_prefix,
-                        empty_filename_prefix,
-                        code,
-                        printout,
-                    )
+            if first:
+                self.output(
+                    '{}{}{}{KIND}{:9} {VARS}[{VARS-NAME}{} {VARS}=> {RESET}{}{VARS}]{RESET}\n',
+                    pid_prefix,
+                    thread_prefix,
+                    filename_prefix,
+                    event.kind,
+                    code,
+                    printout,
+                )
+                first = False
+            else:
+                self.output(
+                    '{}{}{}{CONT}...       {VARS}[{VARS-NAME}{} {VARS}=> {RESET}{}{VARS}]{RESET}\n',
+                    pid_prefix,
+                    thread_prefix,
+                    empty_filename_prefix,
+                    code,
+                    printout,
+                )
 
 
 class VarsSnooper(ColorStreamAction):
