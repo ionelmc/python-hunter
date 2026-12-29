@@ -853,23 +853,29 @@ class StackPrinter(ColorStreamAction):
         sep = os.path.sep
 
         if event.frame and event.frame.f_back:
-            template = '{{}}{{}}{{}}{{CONT}}:{{BRIGHT}}{{fore(BLUE)}}{} {{KIND}}<={{RESET}} {}'.format(
+            stack = ' {KIND}<={RESET} '.format(**self.other_colors).join(
+                '{}{CONT}:{RESET}{}{CONT}:{BRIGHT}{fore(BLUE)}{}'.format(
+                    '/'.join(frame.f_code.co_filename.split(sep)[-self.limit :]),
+                    frame.f_lineno,
+                    frame.f_code.co_name,
+                    **self.other_colors,
+                )
+                for frame in islice(frame_iterator(event.frame.f_back), self.depth)
+            )
+            self.output(
+                '{}{}{}{CONT}:{BRIGHT}{fore(BLUE)}{} {KIND}<={RESET} {}{RESET}\n',
+                pid_prefix,
+                thread_prefix,
+                filename_prefix,
                 event.function,
-                ' {KIND}<={RESET} '.join(
-                    '{}{{CONT}}:{{RESET}}{}{{CONT}}:{{BRIGHT}}{{fore(BLUE)}}{}'.format(
-                        '/'.join(frame.f_code.co_filename.split(sep)[-self.limit :]),
-                        frame.f_lineno,
-                        frame.f_code.co_name,
-                    )
-                    for frame in islice(frame_iterator(event.frame.f_back), self.depth)
-                ),
+                stack,
             )
         else:
-            template = f'{{}}{{}}{{}}{{CONT}}:{{BRIGHT}}{{fore(BLUE)}}{event.function} {{KIND}}<= {{BRIGHT}}{{fore(YELLOW)}}no frames available {{NORMAL}}(detached={event.detached})'
-        template += '{RESET}\n'
-        self.output(
-            template,
-            pid_prefix,
-            thread_prefix,
-            filename_prefix,
-        )
+            self.output(
+                '{}{}{}{CONT}:{BRIGHT}{fore(BLUE)}{} {KIND}<= {BRIGHT}{fore(YELLOW)}no frames available {NORMAL}(detached={}){RESET}\n',
+                pid_prefix,
+                thread_prefix,
+                filename_prefix,
+                event.function,
+                event.detached,
+            )

@@ -1755,6 +1755,24 @@ def test_stack_printer_2(LineMatcher):
     )
 
 
+def test_stack_printer_braces_in_filename():
+    buff = StringIO()
+    ns = {}
+    exec(
+        compile(
+            'def target():\n    return 1\ndef outer():\n    return target()\n',
+            '/tmp/dir-{foo}/mod.py',
+            'exec',
+        ),
+        ns,
+    )
+    with trace(Q(function='target', action=StackPrinter(limit=2, stream=buff))):
+        assert ns['outer']() == 1
+
+    output = buff.getvalue()
+    assert 'dir-{foo}/mod.py:1:target <= dir-{foo}/mod.py:4:outer' in output
+
+
 @pytest.mark.parametrize('stack', [5, 6, 7], ids='stack={}'.format)
 @pytest.mark.parametrize('size', [6, 8, 10, 12, 14, 16] + list(range(17, 35)), ids='size={}'.format)
 @pytest.mark.parametrize('vars', [True, False], ids='vars={}'.format)
