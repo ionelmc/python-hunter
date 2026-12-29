@@ -2,6 +2,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Fixed ``ValueError`` when passing a file path as the ``stream`` of an action.
+
 3.9.0 (2025-08-22)
 ------------------
 
