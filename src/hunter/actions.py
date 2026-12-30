@@ -173,10 +173,9 @@ class ColorStreamAction(Action):
     @stream.setter
     def stream(self, value):
         if isinstance(value, str):
-            if value in self._stream_cache:
-                value = self._stream_cache[value]
-            else:
-                value = self._stream_cache[value] = open(value, 'a', buffering=0)
+            if value not in self._stream_cache:
+                self._stream_cache[value] = open(value, 'a', buffering=1)
+            value = self._stream_cache[value]
 
         isatty = getattr(value, 'isatty', None)
         if self.force_colors or (isatty and isatty() and os.name != 'java'):
