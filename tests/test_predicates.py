@@ -1,6 +1,7 @@
 from __future__ import print_function
 
 import sys
+from io import StringIO
 
 import pytest
 
@@ -259,6 +260,19 @@ def test_backlog(mockevent):
     assert backlog(mockevent) is False
     assert backlog(mockevent) is True
     assert len(Action.called) == 1
+
+
+def test_backlog_strip_disabled(mockevent):
+    matches = iter([False, True])
+    backlog = Backlog(lambda event: next(matches), strip=False, stack=0, action=CodePrinter(stream=StringIO()))
+    backlog(mockevent)
+    backlog(mockevent)
+    assert len(backlog.queue) == 1
+
+    backlog = Backlog(Q(module=1), strip=False, action=backlog.action)
+    assert (~backlog).strip is False
+    assert backlog.filter(module=1).strip is False
+    assert backlog != Backlog(Q(module=1), action=backlog.action)
 
 
 def test_backlog_action_setup():

@@ -2,6 +2,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Fixed ``Backlog(strip=False)`` clearing the backlog on matching events, and ``~backlog`` or ``backlog.filter()``
+  dropping the ``strip`` option.
+
 3.9.0 (2025-08-22)
 ------------------
 
