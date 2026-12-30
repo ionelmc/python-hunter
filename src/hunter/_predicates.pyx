@@ -628,6 +628,7 @@ cdef class Backlog:
             self.size == (<Backlog> other).size and
             self.stack == (<Backlog> other).stack and
             self.vars == (<Backlog> other).vars and
+            self.strip == (<Backlog> other).strip and
             self.action == (<Backlog> other).action
         )
 
@@ -638,7 +639,7 @@ cdef class Backlog:
         return And(self, other)
 
     def __invert__(self):
-        return Backlog(Not(self.condition), size=self.size, stack=self.stack, vars=self.vars, action=self.action, filter=self._filter)
+        return Backlog(Not(self.condition), size=self.size, stack=self.stack, vars=self.vars, strip=self.strip, action=self.action, filter=self._filter)
 
     def filter(self, *predicates, **kwargs):
         from hunter import _merge
@@ -648,7 +649,7 @@ cdef class Backlog:
 
         return Backlog(
             self.condition,
-            size=self.size, stack=self.stack, vars=self.vars, action=self.action,
+            size=self.size, stack=self.stack, vars=self.vars, strip=self.strip, action=self.action,
             filter=_merge(*predicates, **kwargs)
         )
 
@@ -707,7 +708,8 @@ cdef inline fast_Backlog_call(Backlog self, Event event):
                     self.action(backlog_event)
                 elif fast_call(self._filter, <Event> backlog_event):
                     self.action(backlog_event)
-            self.queue.clear()
+            if self.strip:
+                self.queue.clear()
     else:
         if self.strip and event.depth < 1:
             # Looks like we're back to depth 0 for some reason.

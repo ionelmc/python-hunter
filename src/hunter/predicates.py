@@ -723,7 +723,8 @@ class Backlog:
                         self.action(backlog_event)
                     elif self._filter(backlog_event):
                         self.action(backlog_event)
-                self.queue.clear()
+                if self.strip:
+                    self.queue.clear()
         else:
             if self.strip and event.depth < 1:
                 # Looks like we're back to depth 0 for some reason.
@@ -749,6 +750,7 @@ class Backlog:
             and self.size == other.size
             and self.stack == other.stack
             and self.vars == other.vars
+            and self.strip == other.strip
             and self.action == other.action
         )
 
@@ -773,6 +775,7 @@ class Backlog:
             size=self.size,
             stack=self.stack,
             vars=self.vars,
+            strip=self.strip,
             action=self.action,
             filter=self._filter,
         )
@@ -810,6 +813,7 @@ class Backlog:
             size=self.size,
             stack=self.stack,
             vars=self.vars,
+            strip=self.strip,
             action=self.action,
             filter=_merge(*predicates, **kwargs),
         )
